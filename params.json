@@ -1,0 +1,9 @@
+{
+  "Parameters": {
+    "FunctionName": "my-nodejs-function",
+    "Runtime": "nodejs20.x",
+    "LambdaExecutionRole": "arn:aws:iam::957440525295:role/Lambda-Function-ExecutionRole",
+    "S3Bucket": "lambda-artifacts-raju",
+    "S3Key": "nodejs/my-nodejs-function.zip"
+  }
+}

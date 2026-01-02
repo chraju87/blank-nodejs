@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: EventBridge rule for CodeCommit repository changes
+
+Parameters:
+  LambdaFunctionArn:
+    Type: String
+    Description: ARN of the Lambda function to trigger
+
+Resources:
+  CodeCommitEventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: codecommit-pipeline-trigger
+      Description: Trigger pipeline on CodeCommit changes
+      EventPattern:
+        source:
+          - aws.codecommit
+        detail-type:
+          - CodeCommit Repository State Change
+        detail:
+          event:
+            - referenceCreated
+            - referenceUpdated
+          repositoryName:
+            - repo1
+            - repo2
+      State: ENABLED
+      Targets:
+        - Arn: !Ref LambdaFunctionArn
+          Id: PipelineTriggerLambda
+          InputTransformer:
+            InputPathsMap:
+              repository: "$.detail.repositoryName"
+              branch: "$.detail.referenceName"
+              commitId: "$.detail.commitId"
+            InputTemplate: |
+              {
+                "repositoryName": "<repository>",
+                "branchName": "<branch>",
+                "commitId": "<commitId>"
+              }
+
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref LambdaFunctionArn
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt CodeCommitEventRule.Arn

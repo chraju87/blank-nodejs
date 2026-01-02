@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Standard Node.js Lambda function template
+
+Parameters:
+  FunctionName:
+    Type: String
+  Runtime:
+    Type: String
+  LambdaExecutionRole:
+    Type: String
+  S3Bucket:
+    Type: String
+  S3Key:
+    Type: String
+Resources:
+  LambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref FunctionName
+      Handler: index.handler
+      Runtime: !Ref Runtime
+      Code:
+        S3Bucket: !Ref S3Bucket
+        S3Key: !Ref S3Key
+      Description: Standard Node.js Lambda function
+      Timeout: 30
+      MemorySize: 128
+      Environment:
+        Variables:
+          NODE_ENV: dev
+      Role: !Ref LambdaExecutionRole
+
+ 
+Outputs:
+  ExecutionRoleArn:
+    Description: Lambda execution role ARN
+    Value: !Ref LambdaExecutionRole
+  
+  FunctionName:
+    Description: Lambda function name
+    Value: !Ref LambdaFunction
+  
+  FunctionArn:
+    Description: Lambda function ARN
+    Value: !GetAtt LambdaFunction.Arn
